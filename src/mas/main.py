@@ -32,8 +32,6 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
     project_root = Path(__file__).resolve().parent.parent.parent
-    #file_a_xml = (project_root / "data" / "file_a.xml").read_text(encoding="utf-8")
-    #file_b_xml = (project_root / "data" / "file_b.xml").read_text(encoding="utf-8")
 
     if options["chunker"]=="AdaptiveChunker":
         chunker = AdaptiveChunker(max_chars=25000, chunk_overlap=1000)
@@ -69,7 +67,7 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
     )
 
     llm = ChatOllama(
-        model="qwen3.5:9b",
+        model=options["model"],
         temperature=0.15,
         top_p=0.95,
         top_k=64,
@@ -132,8 +130,4 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
 
 
 if __name__ == "__main__":
-    project_root = Path(__file__).resolve().parent.parent.parent
-    file_a = project_root / "data" / "file_a.xml"
-    file_b = project_root / "data" / "file_b.xml"
-
-    main(file_a.read_text(encoding="utf-8"), file_b.read_text(encoding="utf-8"))
+    pass

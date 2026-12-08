@@ -13,12 +13,14 @@ from fastapi import BackgroundTasks
 app = FastAPI()
 
 is_generating = False
+currently_generating_report = ""
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 
 class ReportOptions(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    model: Literal["qwen3.5:9b-base"] = "qwen3.5:9b-base"
     chunker: Literal["AdaptiveChunker", "StructuralChunker"] = "AdaptiveChunker"
     encoder: Literal["BgeM3Encoder", "JinaCodeEncoder", "Qwen3Encoder"] = "BgeM3Encoder"
     retriever: Literal["HierarchicalRetriever", "VectorRetriever"] = "HierarchicalRetriever"
@@ -30,15 +32,26 @@ class ReportOptions(BaseModel):
 
 def run_report(file_a, file_b, uid, options):
     global is_generating
+    global currently_generating_report
     try:
         mas.main(file_a, file_b, uid, options)
     finally:
         is_generating = False
+        currently_generating_report = ""
 
 
 @app.get("/")
 def read_root():
     return {"message": "Servas, world!"}
+
+@app.get("/status")
+def get_status():
+    global is_generating
+    global currently_generating_report
+    if is_generating:
+        return {"status": "generating", "uid": currently_generating_report}
+    else:
+        return {"status": "idle", "uid": None}
 
 @app.post("/reports")
 async def generate_report(
@@ -48,6 +61,7 @@ async def generate_report(
         options: str = Form("{}"),
 ):
     global is_generating
+    global currently_generating_report
     project_root = Path(__file__).resolve().parent.parent.parent
 
     if is_generating:
@@ -76,6 +90,7 @@ async def generate_report(
     Path(report_dir / "file_b.xml").write_text(file_b_content, encoding="utf-8")
 
     is_generating = True
+    currently_generating_report = uid
     background_tasks.add_task(run_report, file_a_content, file_b_content, uid, options_dict)
 
     return {"message": "Report generation started", "uid": uid}
