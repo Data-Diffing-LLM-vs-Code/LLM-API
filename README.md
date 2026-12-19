@@ -17,7 +17,7 @@ The "generate report" endpoint expects two xml files and a json object which def
     "max_rounds": 2,
     "critic_tool_calls": 1
   },
-  "behavior": "PEVBehavior"
+  "behavior": "PEVBehavior",
   "behavior_options": {
     "max_retries": 2,
     "max_tool_calls": 1,
