@@ -34,7 +34,7 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
     project_root = Path(__file__).resolve().parent.parent.parent
 
     if options["chunker"]=="AdaptiveChunker":
-        chunker = AdaptiveChunker(max_chars=25000, chunk_overlap=1000) # todo
+        chunker = AdaptiveChunker(options["chunker_options"]["max_chars"], options["chunker_options"]["chunk_overlap"])
     else:
         chunker = StructuralChunker()
 
@@ -85,13 +85,13 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
 
         if options["topology"]=="OrchestratorWorkerTopology":
             topology = OrchestratorWorkerTopology(
-                max_concurrency=2,# todo
+                max_concurrency=options["topology_options"]["max_concurrency"],
                 verifier_prompt=VERIFIER_SYSTEM_PROMPT,
             )
         elif options["topology"]=="GeneratorCriticTopology":
             topology = GeneratorCriticTopology(
-                max_rounds=2, # todo
-                critic_tool_calls=1, # todo
+                max_rounds=options["topology_options"]["max_rounds"],
+                critic_tool_calls=options["topology_options"]["critic_tool_calls"],
                 critic_prompt=CRITIC_SYSTEM_PROMPT,
                 tool_retrieval_prompt=TOOL_RETRIEVAL_PROMPT
             )
@@ -100,18 +100,17 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
 
         if options["behavior"]=="PEVBehavior":
             behavior = PEVBehavior(
-                max_retries=2, # todo
-                max_tool_calls=1, # todo
-                tool_retrieval_prompt=TOOL_RETRIEVAL_PROMPT,
+                max_retries=options["behavior_options"]["max_retries"],
+                max_tool_calls=options["behavior_options"]["max_tool_calls"],
             )
         elif options["behavior"]=="ReActBehavior":
             behavior = ReActBehavior(
-                max_steps=4, # todo
-                tool_top_n=3, # todo
+                max_steps=options["behavior_options"]["max_steps"],
+                tool_top_n=options["behavior_options"]["tool_top_n"],
                 react_prompt=REACT_SYSTEM_PROMPT
             )
         else:
-            behavior = SinglePassBehavior(top_n=3) # todo
+            behavior = SinglePassBehavior(options["behavior_options"]["top_n"])
 
         harness = XmlDiffHarness(
             pipeline=pipeline,
