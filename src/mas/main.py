@@ -34,7 +34,7 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
     project_root = Path(__file__).resolve().parent.parent.parent
 
     if options["chunker"]=="AdaptiveChunker":
-        chunker = AdaptiveChunker(max_chars=25000, chunk_overlap=1000)
+        chunker = AdaptiveChunker(max_chars=25000, chunk_overlap=1000) # todo
     else:
         chunker = StructuralChunker()
 
@@ -85,33 +85,33 @@ def main(file_a_xml, file_b_xml, uid, options) -> None:
 
         if options["topology"]=="OrchestratorWorkerTopology":
             topology = OrchestratorWorkerTopology(
-                max_concurrency=2,
+                max_concurrency=2,# todo
                 verifier_prompt=VERIFIER_SYSTEM_PROMPT,
             )
         elif options["topology"]=="GeneratorCriticTopology":
             topology = GeneratorCriticTopology(
-                max_rounds=2,
-                critic_tool_calls=1,
+                max_rounds=2, # todo
+                critic_tool_calls=1, # todo
                 critic_prompt=CRITIC_SYSTEM_PROMPT,
                 tool_retrieval_prompt=TOOL_RETRIEVAL_PROMPT
             )
         else:
-            topology = SingleAgentTopology(scratchpad_path="scratchpad.json")
+            topology = SingleAgentTopology(scratchpad_path="scratchpad.json") # in reports dumpen
 
         if options["behavior"]=="PEVBehavior":
             behavior = PEVBehavior(
-                max_retries=2,
-                max_tool_calls=1,
+                max_retries=2, # todo
+                max_tool_calls=1, # todo
                 tool_retrieval_prompt=TOOL_RETRIEVAL_PROMPT,
             )
         elif options["behavior"]=="ReActBehavior":
             behavior = ReActBehavior(
-                max_steps=4,
-                tool_top_n=3,
+                max_steps=4, # todo
+                tool_top_n=3, # todo
                 react_prompt=REACT_SYSTEM_PROMPT
             )
         else:
-            behavior = SinglePassBehavior(top_n=3)
+            behavior = SinglePassBehavior(top_n=3) # todo
 
         harness = XmlDiffHarness(
             pipeline=pipeline,
